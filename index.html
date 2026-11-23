@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pairpreneur · Liste d'attente</title>
+<meta name="description" content="L'app qui met en relation les entrepreneurs de la même niche, du même âge et au même stade. Lancement par vagues en France.">
+<meta property="og:title" content="Entreprendre seul, c'est fini.">
+<meta property="og:description" content="Rejoins la liste d'attente : des fondateurs de ta niche, au même stade que toi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RÉGLAGES : tout ce que tu dois modifier est dans CONFIG,
+   en bas de la page (balise <script>).
+   ============================================================ */
+:root{
+  --paper:#F5F2EC;
+  --paper-2:#ECE7DE;
+  --ink:#111111;
+  --ink-2:#55524C;
+  --ink-3:#8C877E;
+  --line:#D9D3C8;
+  --accent:#2B50FF;
+  --accent-soft:#DCE3FF;
+  --white:#FFFFFF;
+  --radius:18px;
+  --display:"Bricolage Grotesque", system-ui, sans-serif;
+  --body:"Geist", system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- Nav ---------- */
+nav{position:sticky;top:0;z-index:20;background:rgba(245,242,236,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+nav.scrolled{border-bottom-color:var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.03em;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo-mark{width:22px;height:22px;position:relative}
+.logo-mark i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--ink);top:6px}
+.logo-mark i:first-child{left:0}
+.logo-mark i:last-child{right:0;background:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--body);font-weight:600;font-size:15px;border:0;cursor:pointer;border-radius:999px;padding:12px 20px;text-decoration:none;transition:transform .15s, background .15s}
+.btn:active{transform:scale(.97)}
+.btn-ink{background:var(--ink);color:var(--paper)}
+.btn-ink:hover{background:#2a2a2a}
+.btn-accent{background:var(--accent);color:var(--white)}
+.btn-accent:hover{background:#1d3fe6}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;padding:72px 0 88px}
+#net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--ink-2);background:var(--white);border:1px solid var(--line);padding:7px 14px 7px 10px;border-radius:999px}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(43,80,255,.5);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(43,80,255,0)}100%{box-shadow:0 0 0 0 rgba(43,80,255,0)}}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(44px,6.4vw,82px);line-height:.98;letter-spacing:-.045em;margin:22px 0 22px}
+h1 .strike{position:relative;white-space:nowrap}
+h1 .strike::after{content:"";position:absolute;left:-2%;right:-2%;top:54%;height:.09em;background:var(--accent);border-radius:4px;transform:scaleX(0);transform-origin:left;animation:strike .7s .5s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes strike{to{transform:scaleX(1)}}
+.lead{font-size:19px;color:var(--ink-2);max-width:520px}
+.lead b{color:var(--ink);font-weight:600}
+.proof{display:flex;align-items:center;gap:12px;margin-top:28px;font-size:15px;color:var(--ink-2)}
+.proof[hidden]{display:none}
+.avatars{display:flex}
+.avatars span{width:30px;height:30px;border-radius:50%;border:2px solid var(--paper);margin-left:-8px;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--white)}
+.avatars span:first-child{margin-left:0}
+
+/* ---------- Form card ---------- */
+.card{background:var(--white);border:1px solid var(--line);border-radius:26px;padding:28px;box-shadow:0 1px 0 rgba(0,0,0,.02), 0 24px 60px -30px rgba(17,17,17,.25)}
+.card h2{font-family:var(--display);font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.card .sub{font-size:15px;color:var(--ink-2);margin:6px 0 20px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{margin-bottom:12px}
+label.l{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+input[type=text],input[type=email],select{width:100%;font-family:var(--body);font-size:16px;color:var(--ink);background:var(--paper);border:1.5px solid transparent;border-radius:12px;padding:12px 14px;outline:none;transition:border-color .15s, background .15s;appearance:none;-webkit-appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%2355524C' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+input:focus,select:focus{border-color:var(--accent);background:var(--white)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{font-size:14px;font-weight:500;padding:9px 14px;border-radius:999px;background:var(--paper);border:1.5px solid transparent;cursor:pointer;transition:all .15s;user-select:none}
+.chips label:hover{border-color:var(--line)}
+.chips input:checked + label{background:var(--ink);color:var(--paper)}
+.chips input:focus-visible + label{border-color:var(--accent)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink-2);margin:6px 0 16px;cursor:pointer}
+.consent input{margin-top:3px;width:16px;height:16px;accent-color:var(--accent);flex:none}
+.submit{width:100%;padding:15px 20px;font-size:16px}
+.submit[disabled]{opacity:.6;cursor:wait}
+.err{color:#C02B2B;font-size:13px;margin-top:10px;min-height:1px}
+.fine{font-size:12px;color:var(--ink-3);text-align:center;margin-top:12px}
+
+
+/* hero CTA */
+.cta-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:30px}
+.btn-xl{padding:17px 30px;font-size:17px}
+.cta-note{font-size:14px;color:var(--ink-2)}
+.hero .proof{margin-top:22px}
+
+/* preview card */
+.card.preview{padding:24px}
+.pv-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.pv-label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.pv-wave{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:6px 12px 6px 10px;border-radius:999px}
+.pv-block{background:var(--paper);border-radius:18px;padding:16px}
+.pv-k{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:10px}
+.pv-me{display:flex;align-items:center;gap:12px}
+.dot{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--white);border:3px solid var(--paper)}
+.dot.ink{background:var(--ink)} .dot.accent{background:var(--accent)} .dot.coral{background:#E0683B} .dot.green{background:#3E9B6A} .dot.grey{background:var(--ink-3)}
+.pv-tags{display:flex;flex-wrap:wrap;gap:6px}
+.pv-tags span{font-size:12px;font-weight:600;background:var(--white);border-radius:999px;padding:5px 10px}
+.pv-links{display:block;width:100%;height:40px}
+.pv-links path{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 5;vector-effect:non-scaling-stroke}
+.pv-circle{display:flex;align-items:center;gap:14px}
+.pv-dots{display:flex}
+.pv-dots .dot{margin-left:-12px}
+.pv-dots .dot:first-child{margin-left:0}
+.pv-txt b{display:block;font-family:var(--display);font-size:18px;letter-spacing:-.01em;line-height:1.2}
+.pv-txt small{font-size:13px;color:var(--ink-2)}
+.pv-cta{width:100%;margin-top:18px;padding:14px 20px}
+.card.ok .pv{display:none}
+
+/* success */
+.done{display:none;text-align:center;padding:12px 0 4px}
+
+.card.ok .done{display:block}
+.done .big{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center}
+.done h2{margin-bottom:8px}
+.done p{color:var(--ink-2);font-size:15px;margin-bottom:20px}
+.share{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn-ghost{background:var(--paper);color:var(--ink)}
+.btn-ghost:hover{background:var(--paper-2)}
+
+/* ---------- Sections ---------- */
+section{padding:96px 0}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+h3.title{font-family:var(--display);font-weight:800;font-size:clamp(34px,4.4vw,54px);line-height:1.02;letter-spacing:-.04em;max-width:760px}
+.intro{font-size:18px;color:var(--ink-2);max-width:620px;margin-top:16px}
+
+/* problem */
+.problem{background:var(--ink);color:var(--paper)}
+.problem .eyebrow{color:#8EA2FF}
+.problem .intro{color:#B9B4AB}
+.pains{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.pain{border:1px solid #2C2C2C;border-radius:var(--radius);padding:26px;background:#181818}
+.pain .n{font-family:var(--display);font-size:15px;font-weight:700;color:#8EA2FF;margin-bottom:28px;display:block}
+.pain h4{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-bottom:10px}
+.pain p{color:#B9B4AB;font-size:15px}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px;counter-reset:s}
+.step{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:26px;position:relative}
+.step .ill{height:120px;border-radius:12px;background:var(--paper);margin-bottom:22px;display:grid;place-items:center;overflow:hidden}
+.step h4{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}
+.step h4::before{counter-increment:s;content:counter(s) ". ";color:var(--accent)}
+.step p{color:var(--ink-2);font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:var(--paper);border-radius:999px;padding:5px 10px;margin:2px}
+
+/* waves */
+.waves .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.wave-list{display:flex;flex-direction:column;gap:12px}
+.wave{display:flex;align-items:center;gap:16px;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.wave .badge{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:17px}
+.wave.on .badge{background:var(--accent);color:var(--white)}
+.wave.next .badge{background:var(--accent-soft);color:var(--accent)}
+.wave.later .badge{background:var(--paper);color:var(--ink-3)}
+.wave b{display:block;font-family:var(--display);font-size:19px;letter-spacing:-.01em}
+.wave small{color:var(--ink-2);font-size:14px}
+.wave .state{margin-left:auto;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.wave.on .state{background:var(--accent-soft);color:var(--accent)}
+.wave.next .state,.wave.later .state{background:var(--paper);color:var(--ink-3)}
+
+/* founder */
+.founder{padding-top:0}
+.note{background:var(--white);border:1px solid var(--line);border-radius:28px;padding:48px;display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:start}
+.sig{width:84px;height:84px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:34px}
+.note blockquote{font-family:var(--display);font-weight:500;font-size:clamp(22px,2.4vw,30px);line-height:1.3;letter-spacing:-.02em}
+.note blockquote em{font-style:normal;background:linear-gradient(transparent 62%, var(--accent-soft) 62%)}
+.note cite{display:block;margin-top:20px;font-style:normal;color:var(--ink-2);font-size:15px}
+.note cite b{color:var(--ink)}
+
+/* final */
+.final{text-align:center;padding:110px 0}
+.final h3.title{margin:0 auto}
+.final .intro{margin:16px auto 32px}
+.final .btn{padding:16px 28px;font-size:16px}
+
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--ink-3)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--ink-2);text-decoration:none;margin-left:18px}
+footer a:hover{color:var(--ink)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease, transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .hero{padding:40px 0 64px}
+  .hero .wrap,.waves .wrap{grid-template-columns:1fr;gap:36px}
+  .pains,.steps{grid-template-columns:1fr}
+  section{padding:72px 0}
+  .note{grid-template-columns:1fr;padding:32px;gap:20px}
+  .nav-cta{display:none}
+}
+@media (max-width:480px){
+  .row{grid-template-columns:1fr}
+  .card{padding:22px;border-radius:22px}
+  .lead{font-size:17px}
+  .wave .state{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  h1 .strike::after{transform:scaleX(1)}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap">
+    <a href="#" class="logo"><span class="logo-mark"><i></i><i></i></span><span data-name>Pairpreneur</span></a>
+    <a href="https://tally.so/r/OQ7Yrg" class="btn btn-ink nav-cta" data-join>Rejoindre la liste</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <span class="kicker"><span class="pulse"></span>Bientôt en France · Liste d'attente ouverte</span>
+      <h1>Entreprendre <span class="strike">seul</span>,<br>c'est fini.</h1>
+      <p class="lead">L'app qui te met en relation avec des <b>fondateurs de ta niche</b>, de ton âge et <b>au même stade que toi</b>. Pour avancer ensemble, plus chacun dans son coin.</p>
+      <div class="cta-row">
+        <a href="https://tally.so/r/OQ7Yrg" class="btn btn-accent btn-xl" data-join>Je rejoins la vague 1</a>
+        <span class="cta-note">Gratuit · 2 minutes · Pas de spam</span>
+      </div>
+      <div class="proof" id="proof" hidden>
+        <div class="avatars">
+          <span style="background:#2B50FF">S</span><span style="background:#111">M</span><span style="background:#E0683B">L</span><span style="background:#3E9B6A">A</span>
+        </div>
+        <span><b id="count">0</b> fondateurs déjà inscrits</span>
+      </div>
+    </div>
+
+    <div class="card preview" id="rejoindre">
+      <div class="pv">
+        <div class="pv-top"><span class="pv-label">Aperçu de l'app</span><span class="pv-wave"><span class="pulse"></span>Vague 1</span></div>
+
+        <div class="pv-block">
+          <span class="pv-k">Ton profil</span>
+          <div class="pv-me">
+            <span class="dot ink">Toi</span>
+            <div class="pv-tags"><span>SaaS</span><span>Premiers clients</span><span>25-34 ans</span><span>Lyon</span></div>
+          </div>
+        </div>
+
+        <svg class="pv-links" viewBox="0 0 320 54" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M28 0 C28 27, 28 27, 28 54" /><path d="M28 0 C28 27, 50 27, 50 54" /><path d="M28 0 C28 27, 72 27, 72 54" /><path d="M28 0 C28 27, 94 27, 94 54" /></svg>
+
+        <div class="pv-block">
+          <span class="pv-k">Ton cercle</span>
+          <div class="pv-circle">
+            <div class="pv-dots"><span class="dot accent"></span><span class="dot coral"></span><span class="dot green"></span><span class="dot grey"></span></div>
+            <div class="pv-txt"><b>4 fondateurs comme toi</b><small>Même niche, même stade · un point chaque semaine</small></div>
+          </div>
+        </div>
+
+        <a href="https://tally.so/r/OQ7Yrg" class="btn btn-ink pv-cta" data-join>Trouver mes pairs</a>
+      </div>
+
+      <div class="done" aria-live="polite">
+        <div class="big">
+          <svg width="30" height="30" viewBox="0 0 30 30" fill="none"><circle cx="9" cy="15" r="6" fill="#111"/><circle cx="21" cy="15" r="6" fill="#2B50FF"/></svg>
+        </div>
+        <h2>C'est bon, <span id="who">toi</span> !</h2>
+        <p>Tu es sur la liste. On t'écrit dès que ta vague ouvre.<br>Plus ta niche a de monde, plus elle ouvre vite.</p>
+        <div class="share">
+          <button class="btn btn-ink" id="shareBtn" type="button">Inviter un fondateur</button>
+          <button class="btn btn-ghost" id="copyBtn" type="button">Copier le lien</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="problem">
+  <div class="wrap">
+    <p class="eyebrow reveal">Le problème</p>
+    <h3 class="title reveal">Tu bosses sur ton projet tous les jours. Et tu n'as personne à qui en parler.</h3>
+    <p class="intro reveal">Tes proches ne comprennent pas vraiment ce que tu fais. Et les solutions qui existent ne sont pas faites pour toi.</p>
+    <div class="pains">
+      <div class="pain reveal"><span class="n">01</span><h4>Les groupes Facebook</h4><p>Des milliers de membres, tous les niveaux mélangés. Ta question se noie entre deux pubs.</p></div>
+      <div class="pain reveal"><span class="n">02</span><h4>Les masterminds payants</h4><p>Bien, mais à plusieurs centaines d'euros par mois quand tu n'as pas encore de revenus.</p></div>
+      <div class="pain reveal"><span class="n">03</span><h4>Les événements</h4><p>Trop loin, trop rares, et tu repars avec des cartes de visite plutôt que de vrais alliés.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="wrap">
+    <p class="eyebrow reveal">Comment ça marche</p>
+    <h3 class="title reveal">Des gens comme toi. Pas juste des gens.</h3>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="ill"><div><span class="tag">SaaS</span><span class="tag">Premiers clients</span><br><span class="tag">24 ans</span><span class="tag">Lyon</span></div></div>
+        <h4>Ton profil</h4>
+        <p>Ta niche, ton stade, tes ambitions. Ce qui compte vraiment pour trouver les bonnes personnes.</p>
+      </div>
+      <div class="step reveal">
+        <div class="ill">
+          <svg width="150" height="70" viewBox="0 0 150 70" fill="none"><line x1="38" y1="35" x2="112" y2="35" stroke="#2B50FF" stroke-width="2" stroke-dasharray="4 5"/><circle cx="32" cy="35" r="20" fill="#111"/><circle cx="118" cy="35" r="20" fill="#2B50FF"/></svg>
+        </div>
+        <h4>Tes pairs</h4>
+        <p>On te propose des fondateurs de ta niche, au même stade, avec les mêmes envies que toi.</p>
+      </div>
+      <div class="step reveal">
+        <div class="ill">
+          <svg width="150" height="90" viewBox="0 0 150 90" fill="none"><g stroke="#C9C2B5" stroke-width="1.5"><line x1="40" y1="25" x2="110" y2="25"/><line x1="40" y1="25" x2="30" y2="65"/><line x1="110" y1="25" x2="120" y2="65"/><line x1="30" y1="65" x2="75" y2="75"/><line x1="120" y1="65" x2="75" y2="75"/><line x1="75" y1="45" x2="40" y2="25"/><line x1="75" y1="45" x2="110" y2="25"/><line x1="75" y1="45" x2="75" y2="75"/></g><circle cx="40" cy="25" r="10" fill="#111"/><circle cx="110" cy="25" r="10" fill="#E0683B"/><circle cx="30" cy="65" r="10" fill="#3E9B6A"/><circle cx="120" cy="65" r="10" fill="#111"/><circle cx="75" cy="75" r="10" fill="#8C877E"/><circle cx="75" cy="45" r="12" fill="#2B50FF"/></svg>
+        </div>
+        <h4>Ton cercle</h4>
+        <p>Un petit groupe de 4 à 6 fondateurs qui avance ensemble, chaque semaine. Pour ne plus jamais lâcher seul.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="waves">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow reveal">Lancement par vagues</p>
+      <h3 class="title reveal">On n'ouvre pas une app vide.</h3>
+      <p class="intro reveal">On ouvre niche par niche, seulement quand il y a assez de monde pour que chacun trouve ses pairs dès le premier jour. Les premiers inscrits entrent en premier.</p>
+    </div>
+    <div class="wave-list">
+      <div class="wave on reveal"><span class="badge">1</span><div><b>SaaS</b><small>Fondateurs de logiciels</small></div><span class="state">Inscriptions ouvertes</span></div>
+      <div class="wave next reveal"><span class="badge">2</span><div><b>E-commerce</b><small>Boutiques en ligne, marques</small></div><span class="state">Inscriptions ouvertes</span></div>
+      <div class="wave later reveal"><span class="badge">3</span><div><b>Ta niche ?</b><small>Inscris-toi en « Autre », on regarde où ça bouge</small></div><span class="state">Plus tard</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="founder">
+  <div class="wrap">
+    <div class="note reveal">
+      <div class="sig">L</div>
+      <div>
+        <!-- À PERSONNALISER : c'est ton histoire, réécris-la avec tes mots. -->
+        <blockquote>« J'ai lancé mon premier SaaS seul, et je l'ai arrêté. Je bosse sur le deuxième, toujours seul. Le plus dur, ce n'est pas le code : c'est d'<em>avancer sans personne avec qui en parler</em>. Alors je construis l'app qui m'aurait aidé. »</blockquote>
+        <cite><b>Louis</b>, fondateur de <span data-name>Pairpreneur</span></cite>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h3 class="title reveal">Ta place dans la vague 1 t'attend.</h3>
+    <p class="intro reveal">Gratuit, 2 minutes. Et si tu connais un fondateur qui bosse seul, envoie-lui le lien.</p>
+    <a href="https://tally.so/r/OQ7Yrg" class="btn btn-accent reveal" data-join>Je rejoins la liste</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 <span data-name>Pairpreneur</span> · Fait en France</span>
+    <span><a href="#" id="legal">Mentions légales</a><a href="#" id="privacy">Confidentialité</a></span>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   CONFIG : la seule partie à modifier
+   ============================================================ */
+const CONFIG = {
+  // Nom de l'app (remplacé partout sur la page)
+  NOM: "Pairpreneur",
+
+  // Identifiant du formulaire Tally (la fin de tally.so/r/XXXX)
+  TALLY_ID: "OQ7Yrg",
+
+  // Nombre d'inscrits à afficher (mets-le à jour à la main).
+  // Le compteur reste caché tant qu'il est sous SEUIL_AFFICHAGE.
+  INSCRITS: 0,
+  SEUIL_AFFICHAGE: 30,
+
+  // Liens du pied de page
+  MENTIONS_LEGALES: "#",
+  CONFIDENTIALITE: "#"
+};
+
+/* ---------- Nom & compteur ---------- */
+document.querySelectorAll("[data-name]").forEach(el => el.textContent = CONFIG.NOM);
+document.title = CONFIG.NOM + " · Liste d'attente";
+document.getElementById("legal").href = CONFIG.MENTIONS_LEGALES;
+document.getElementById("privacy").href = CONFIG.CONFIDENTIALITE;
+if (CONFIG.INSCRITS >= CONFIG.SEUIL_AFFICHAGE) {
+  document.getElementById("count").textContent = CONFIG.INSCRITS.toLocaleString("fr-FR");
+  document.getElementById("proof").hidden = false;
+}
+
+/* ---------- Nav ---------- */
+const nav = document.getElementById("nav");
+addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), {passive:true});
+
+/* ---------- Apparitions au scroll ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }), {threshold:.15});
+document.querySelectorAll(".reveal").forEach((el,i) => { el.style.transitionDelay = (i%3)*80 + "ms"; io.observe(el); });
+
+/* ---------- Formulaire Tally (fenêtre par-dessus la page) ---------- */
+// Les paramètres du lien (ex. ?source=tiktok) sont transmis à Tally en champs cachés.
+const card = document.getElementById("rejoindre");
+const params = Object.fromEntries(new URLSearchParams(location.search));
+const tallyUrl = "https://tally.so/r/" + CONFIG.TALLY_ID + (location.search || "");
+
+function onSubmitted(payload){
+  let prenom = "";
+  try {
+    const f = (payload?.fields || []).find(x => /pr[ée]nom/i.test(x.title || x.label || ""));
+    const v = f?.answer?.value ?? f?.value;
+    if (typeof v === "string") prenom = v.trim();
+  } catch (x) {}
+  document.getElementById("who").textContent = prenom || "toi";
+  card.classList.add("ok");
+  setTimeout(() => card.scrollIntoView({ behavior:"smooth", block:"center" }), 300);
+}
+
+document.querySelectorAll("[data-join]").forEach(el => {
+  el.href = tallyUrl;
+  el.addEventListener("click", (e) => {
+    if (!window.Tally || !Tally.openPopup) return; // Tally pas chargé : le lien ouvre le formulaire normalement
+    e.preventDefault();
+    Tally.openPopup(CONFIG.TALLY_ID, {
+      layout: "modal",
+      width: 560,
+      hideTitle: false,
+      overlay: true,
+      autoClose: 2500,
+      hiddenFields: params,
+      onSubmit: onSubmitted
+    });
+  });
+});
+
+(() => {
+  const s = document.createElement("script");
+  s.src = "https://tally.so/widgets/embed.js";
+  s.async = true;
+  document.body.appendChild(s);
+})();
+
+/* ---------- Partage ---------- */
+const shareText = "Je viens de rejoindre la liste d'attente de " + CONFIG.NOM + " : l'app pour ne plus entreprendre seul. Rejoins-moi :";
+document.getElementById("shareBtn").addEventListener("click", async () => {
+  const url = location.href.split("#")[0];
+  if (navigator.share) { try { await navigator.share({ title: CONFIG.NOM, text: shareText, url }); return; } catch(e){} }
+  copy(url, document.getElementById("shareBtn"));
+});
+document.getElementById("copyBtn").addEventListener("click", e => copy(location.href.split("#")[0], e.currentTarget));
+async function copy(t, b){
+  const old = b.textContent;
+  try { await navigator.clipboard.writeText(t); b.textContent = "Lien copié !"; }
+  catch(e){ b.textContent = t; }
+  setTimeout(() => b.textContent = old, 2200);
+}
+
+/* ---------- Réseau animé (points seuls qui se connectent) ---------- */
+(() => {
+  const c = document.getElementById("net"), x = c.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, pts, dpr = Math.min(devicePixelRatio || 1, 2);
+  function size(){
+    const r = c.getBoundingClientRect(); W = r.width; H = r.height;
+    c.width = W*dpr; c.height = H*dpr; x.setTransform(dpr,0,0,dpr,0,0);
+    const n = Math.round(Math.min(70, W*H/16000));
+    pts = Array.from({length:n}, () => ({ x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.25, vy:(Math.random()-.5)*.25, r:Math.random()*1.6+1.6 }));
+  }
+  const D = 120;
+  function draw(){
+    x.clearRect(0,0,W,H);
+    const linked = new Set();
+    for (let i=0;i<pts.length;i++) for (let j=i+1;j<pts.length;j++){
+      const a=pts[i], b=pts[j], dx=a.x-b.x, dy=a.y-b.y, d=Math.hypot(dx,dy);
+      if (d<D){ linked.add(i); linked.add(j);
+        x.strokeStyle = "rgba(43,80,255,"+(0.28*(1-d/D))+")"; x.lineWidth=1;
+        x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke(); }
+    }
+    pts.forEach((p,i) => {
+      x.fillStyle = linked.has(i) ? "rgba(43,80,255,.55)" : "rgba(17,17,17,.16)";
+      x.beginPath(); x.arc(p.x,p.y,p.r,0,Math.PI*2); x.fill();
+      if (!reduce){ p.x+=p.vx; p.y+=p.vy;
+        if (p.x<0||p.x>W) p.vx*=-1; if (p.y<0||p.y>H) p.vy*=-1; }
+    });
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  size(); draw();
+  addEventListener("resize", () => { size(); if (reduce) draw(); });
+})();
+</script>
+</body>
+</html>
